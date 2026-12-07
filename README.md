@@ -8,4 +8,4 @@
 - ファンタジーの種類（Q/K/A/トリファン）を表示
 - スマホのホーム画面にアプリとして追加でき、横画面にも対応
 
-公開URL: https://momozow1979-stack.github.io/ofc-calc/
+公開URL: https://purple-poker.github.io/ofc-calc/
