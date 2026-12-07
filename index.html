@@ -172,9 +172,9 @@ const IDS=["hi","p1","p2","tr","st","fl","fh","qd","sf","rf"];
 const ROWS=[["上段","t"],["中段","m"],["下段","b"]];
 const PTS={m:{tr:2,st:4,fl:8,fh:12,qd:20,sf:30,rf:50},b:{st:2,fl:4,fh:6,qd:10,sf:15,rf:25}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const blank=()=>({players:[0,1,2].map(i=>({name:"ABC"[i],on:true,t:null,m:null,b:null,foul:false})),ov:{}});
+const blank=()=>({players:[0,1,2].map(i=>({name:"",t:null,m:null,b:null,foul:false})),ov:{}});
 let st={n:3,scoop:3,...blank()};
-try{const s=JSON.parse(localStorage.getItem("ofc-calc9")||"null");if(s&&s.players){st=s;if(st.n===2&&st.players[2].on===undefined)st.players[2].on=false;delete st.n}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("ofc-calc9")||"null");if(s&&s.players){st=s;st.players.forEach(p=>{if(p.on===false)p.name="";delete p.on});delete st.n}}catch(e){}
 const save=()=>{try{localStorage.setItem("ofc-calc9",JSON.stringify(st))}catch(e){}};
 // 上段は TOPC の番号、中段・下段は役ID
 // 点数設定（卓の点数表が初期値）
@@ -207,7 +207,7 @@ function rowRes(i,j,k){const a=pw(k,st.players[i][k]),b=pw(k,st.players[j][k]),o
   if(o!==undefined)return{tap:auto===null,man:auto!==null&&o!==auto,v:o,auto};return{tap:auto===null,man:false,v:auto,auto}}
 // 3人は A:B, B:C, C:A の順（全員が一度ずつ左側になる）
 // 名前が入っている（参加中の）人だけが計算対象。3人なら A:B, B:C, C:A の順
-const act=i=>st.players[i].on!==false;
+const act=i=>!!(st.players[i].name||"").trim();
 const pairs=()=>{const a=[0,1,2].filter(act);return a.length===3?[[0,1],[1,2],[2,0]]:a.length===2?[a]:[]};
 function score(i,j,I,J){
   const A=st.players[i],B=st.players[j],sc=+st.scoop||0;
@@ -241,8 +241,8 @@ function render(){
   const ties=[],vs=[];for(const[i,j]of pairs()){const I=IN[i],J=IN[j];if(!I.done||!J.done||I.foul||J.foul)continue;const rs=[];
     for(const[n,k]of ROWS){const r=rowRes(i,j,k);rs.push({k,n,...r});if(r.tap)ties.push({i,j,k,n,v:r.v})}vs.push({i,j,rs})}
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
-  const cols=P.map((p,i)=>!act(i)?`<section class="pc off"><div class="offin"><input id="nm${i}" value="" placeholder="名前" aria-label="名前を入れて参加"><button class="fb" data-join="${i}">参加</button><p>空席</p></div></section>`:`<section class="pc">
-    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" aria-label="名前"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
+  const cols=P.map((p,i)=>!act(i)?`<section class="pc off"><div class="offin"><input id="nm${i}" value="" placeholder="${[0,1,2].filter(act).length>=2?"名前":"名前を入力"}" aria-label="名前を入れて参加"><p>名前を入れると参加</p></div></section>`:`<section class="pc">
+    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" placeholder="名前を入力" aria-label="名前"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
     <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}<button class="out" data-out="${i}">抜ける</button></div>
     ${ROWS.map(([n,k])=>{const v=p[k];
       const chips=k==="t"?`<div class="g tc">${TOPC.map((o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`).join("")}</div>`
@@ -256,7 +256,7 @@ function render(){
     const sg=s.a<0?-1:1,R=sg>0?A:B,fmt=v=>v>0?"+"+v:v<0?"−"+(-v):"±0";
     const brk=`<table class="bt"><thead><tr><th></th><th>${A}${s.fa?"<br><small>バースト</small>":""}</th><th>${B}${s.fb?"<br><small>バースト</small>":""}</th></tr></thead><tbody>${s.d.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}${r[3]!==undefined?`<small>${esc(r[3])}</small>`:""}</td><td>${r[2]}${r[4]!==undefined?`<small>${esc(r[4])}</small>`:""}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td>${s.ta}</td><td>${s.tb}</td></tr></tbody></table>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<li><div class="pl"><span>${s.a?f+" → "+t:A+"⇄"+B}</span><span class="v num">${Math.abs(s.a)}点</span></div>${brk}</li>`}).join("");
-  const app=document.getElementById("app");app.style.setProperty("--cols",[0,1,2].map(i=>act(i)?"minmax(0,1fr)":"5.5em").join(" ")+" clamp(150px,20vw,240px)");
+  const app=document.getElementById("app");const nAct=[0,1,2].filter(act).length;app.style.setProperty("--cols",[0,1,2].map(i=>act(i)||nAct<2?"minmax(0,1fr)":"5.5em").join(" ")+" clamp(150px,20vw,240px)");
   app.innerHTML=cols+`<aside class="side">
     ${tie?`<h3>勝敗（勝った方の役をタップ・<span style="color:#b8860b">被り</span>は選択）</h3>${tie}`:""}
     <h3>支払い</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
@@ -270,16 +270,15 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.dataset.fl){const p=st.players[+b.dataset.fl],L=[null,"Qファン","Kファン","Aファン","トリファン"];p.fl=L[(L.indexOf(p.fl||null)+1)%L.length];render()}
   else if(b.dataset.f){const p=st.players[+b.dataset.f];p.foul=!p.foul;render()}
   else if(b.dataset.o){const c=b.dataset.o.lastIndexOf(","),key=b.dataset.o.slice(0,c),v=+b.dataset.o.slice(c+1);if(st.ov[key]===v)delete st.ov[key];else st.ov[key]=v;render()}
-  else if(b.dataset.out){const i=+b.dataset.out,p=st.players[i];Object.assign(p,{on:false,name:"",t:null,m:null,b:null,foul:false,fl:null});clr(i);render()}
-  else if(b.dataset.join){const i=+b.dataset.join,v=document.getElementById("nm"+i).value.trim();Object.assign(st.players[i],{on:true,name:v||"ABC"[i]});render()}
+  else if(b.dataset.out){const i=+b.dataset.out,p=st.players[i];Object.assign(p,{name:"",t:null,m:null,b:null,foul:false,fl:null});clr(i);render()}
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
   else if(b.id==="newgame"){if(!armNew){armNew=true;clearTimeout(armT);armT=setTimeout(()=>{armNew=false;render()},3000);render()}else{armNew=false;clearTimeout(armT);st={...st,...blank()};render()}}
-  else if(b.id==="reset"){const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),on=st.players.map((p,i)=>act(i)),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i];p.on=on[i]});st={...st,...nb};render()}
+  else if(b.id==="reset"){const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
 });
 document.addEventListener("change",e=>{const t=e.target;
-  if(t.id.startsWith("nm")){const p=st.players[+t.id.slice(2)],v=t.value.trim();if(p.on===false){if(v){p.on=true;p.name=v}}else p.name=v||"?";render()}
+  if(t.id.startsWith("nm")){const i=+t.id.slice(2),p=st.players[i],v=t.value.trim();p.name=v;if(!v){Object.assign(p,{t:null,m:null,b:null,foul:false,fl:null});clr(i)}render()}
   else if(t.id==="scoop"){st.scoop=Math.max(0,+t.value||0);render()}
   else if(t.dataset.fc){const k=t.dataset.fc;cfg[k]=k==="fb"?t.value:+t.value;saveCfg();render()}
   else if(t.dataset.cfg){const[k,key]=t.dataset.cfg.split(",");const v=Math.max(0,Math.round(+t.value||0));if(k==="t")cfg.t[+key]=v;else cfg[k][key]=v;saveCfg();render()}
