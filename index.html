@@ -174,8 +174,9 @@ const PTS={m:{tr:2,st:4,fl:8,fh:12,qd:20,sf:30,rf:50},b:{st:2,fl:4,fh:6,qd:10,sf
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const blank=()=>({players:[0,1,2].map(i=>({name:"",t:null,m:null,b:null,foul:false})),ov:{}});
 let st={n:3,scoop:3,...blank()};
-try{const s=JSON.parse(localStorage.getItem("ofc-calc9")||"null");if(s&&s.players){st=s;st.players.forEach(p=>{if(p.on===false)p.name="";delete p.on});delete st.n}}catch(e){}
-const save=()=>{try{localStorage.setItem("ofc-calc9",JSON.stringify(st))}catch(e){}};
+// 保存キーを新しくして、以前の版の入力（A・B・C や ? の名前）は引き継がない。点数設定は別キーなので残る
+try{localStorage.removeItem("ofc-calc9");const s=JSON.parse(localStorage.getItem("ofc-calc10")||"null");if(s&&s.players)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem("ofc-calc10",JSON.stringify(st))}catch(e){}};
 // 上段は TOPC の番号、中段・下段は役ID
 // 点数設定（卓の点数表が初期値）
 const defCfg=()=>({t:TOPC.map((_,v)=>v>=14?v-14+10:v>=5?v-4:0),m:Object.fromEntries(IDS.map(id=>[id,PTS.m[id]||0])),b:Object.fromEntries(IDS.map(id=>[id,PTS.b[id]||0])),fe:11,ft:14,fb:"qd"});
