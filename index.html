@@ -39,6 +39,10 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .tot small{font-size:.4em;margin-left:2px}.tags .pos{color:#1a8a55}.tags .neg{color:var(--red)}
 .tags{font-size:11px;min-height:15px;display:flex;gap:4px;flex-wrap:wrap}
 .fb.flb{min-width:3.2em}.fb.flb.on{background:var(--ink);color:var(--gold);border-color:var(--ink);font-weight:800}
+.out{min-height:22px;font-size:11px;padding:0 6px;margin-left:auto;color:var(--sub)}
+.pc.off{align-content:start;background:light-dark(#e8efe9,#12201a);opacity:.9}
+.offin{display:grid;gap:6px}.offin input{min-height:36px}.offin p{margin:0;font-size:12px;color:var(--sub);text-align:center}
+.none{font-size:12px;color:var(--sub);margin:2px 0}
 .fan.in{background:var(--chip);color:var(--ink);border:1px solid var(--ink)}
 .fan.end{background:var(--chip);color:var(--sub)}
 .fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px}.fc .ci span:first-child{flex:none;width:6.5em}
@@ -63,7 +67,7 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .hint{display:none;color:#fff;font-size:13px;text-align:center}
 @media (orientation:portrait),(max-width:639px){.hint{display:block}.g.c{grid-template-columns:repeat(5,minmax(0,1fr))}.g.r{grid-template-columns:repeat(7,minmax(0,1fr))}.g.tc{grid-template-columns:repeat(7,minmax(0,1fr))}.g .gl{grid-column:1/-1;font-size:12px}.g.r.off{display:none}}
 @media (orientation:landscape) and (min-width:640px){
- .app{height:100dvh;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:repeat(var(--n),minmax(0,1fr)) clamp(150px,20vw,240px);gap:6px}
+ .app{height:100dvh;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:var(--cols);gap:6px}
  .pc{display:flex;flex-direction:column;min-height:0;gap:2px;padding:6px}.pc .g{flex:1 1 0}.pc .g.tc{flex:3 1 0}.g.tc button{font-size:clamp(8px,1.12vw,14px)!important;letter-spacing:-.07em}
  .g{min-height:0}.g button{min-height:0;height:100%;font-size:clamp(9px,1.3vw,15px)}
  .tot{font-size:clamp(22px,4.2vh,40px)}
@@ -168,9 +172,9 @@ const IDS=["hi","p1","p2","tr","st","fl","fh","qd","sf","rf"];
 const ROWS=[["上段","t"],["中段","m"],["下段","b"]];
 const PTS={m:{tr:2,st:4,fl:8,fh:12,qd:20,sf:30,rf:50},b:{st:2,fl:4,fh:6,qd:10,sf:15,rf:25}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const blank=()=>({players:[0,1,2].map(i=>({name:"ABC"[i],t:null,m:null,b:null,foul:false})),ov:{}});
+const blank=()=>({players:[0,1,2].map(i=>({name:"ABC"[i],on:true,t:null,m:null,b:null,foul:false})),ov:{}});
 let st={n:3,scoop:3,...blank()};
-try{const s=JSON.parse(localStorage.getItem("ofc-calc9")||"null");if(s&&s.players)st=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("ofc-calc9")||"null");if(s&&s.players){st=s;if(st.n===2&&st.players[2].on===undefined)st.players[2].on=false;delete st.n}}catch(e){}
 const save=()=>{try{localStorage.setItem("ofc-calc9",JSON.stringify(st))}catch(e){}};
 // 上段は TOPC の番号、中段・下段は役ID
 // 点数設定（卓の点数表が初期値）
@@ -202,7 +206,9 @@ function rowRes(i,j,k){const a=pw(k,st.players[i][k]),b=pw(k,st.players[j][k]),o
   for(let x=0;x<a.length;x++)if(a[x]!==b[x]){auto=a[x]>b[x]?1:-1;break}
   if(o!==undefined)return{tap:auto===null,man:auto!==null&&o!==auto,v:o,auto};return{tap:auto===null,man:false,v:auto,auto}}
 // 3人は A:B, B:C, C:A の順（全員が一度ずつ左側になる）
-const pairs=()=>st.n===3?[[0,1],[1,2],[2,0]]:[[0,1]];
+// 名前が入っている（参加中の）人だけが計算対象。3人なら A:B, B:C, C:A の順
+const act=i=>st.players[i].on!==false;
+const pairs=()=>{const a=[0,1,2].filter(act);return a.length===3?[[0,1],[1,2],[2,0]]:a.length===2?[a]:[]};
 function score(i,j,I,J){
   const A=st.players[i],B=st.players[j],sc=+st.scoop||0;
   if(!I.done||!J.done)return{ok:false};
@@ -229,15 +235,15 @@ function cfgDlg(){const inp=(k,key,l)=>`<label class="ci"><span>${l}</span><inpu
    <p class="note">変更はこの端末に保存され、次回も使われます。スクープ初期値3点（段の勝敗6点）は一般的ルールによる推定値です。</p>
    <div class="acts"><button id="cfgreset">卓の点数表に戻す</button><button class="go" id="cfgclose">閉じる</button></div></div></div>`}
 function render(){
-  const P=st.players.slice(0,st.n),IN=P.map((_,i)=>info(i)),tot=[0,0,0],S={};
+  const P=st.players,IN=P.map((_,i)=>info(i)),tot=[0,0,0],S={};
   for(const[i,j]of pairs()){const s=score(i,j,IN[i],IN[j]);S[i+"-"+j]=s;if(s.ok){tot[i]+=s.a;tot[j]-=s.a}}
   // 役が被った段（両者バーストでない組だけ）
   const ties=[],vs=[];for(const[i,j]of pairs()){const I=IN[i],J=IN[j];if(!I.done||!J.done||I.foul||J.foul)continue;const rs=[];
     for(const[n,k]of ROWS){const r=rowRes(i,j,k);rs.push({k,n,...r});if(r.tap)ties.push({i,j,k,n,v:r.v})}vs.push({i,j,rs})}
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
-  const cols=P.map((p,i)=>`<section class="pc">
+  const cols=P.map((p,i)=>!act(i)?`<section class="pc off"><div class="offin"><input id="nm${i}" value="" placeholder="名前" aria-label="名前を入れて参加"><button class="fb" data-join="${i}">参加</button><p>空席</p></div></section>`:`<section class="pc">
     <div class="hd"><input id="nm${i}" value="${esc(p.name)}" aria-label="名前"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
-    <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>
+    <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}<button class="out" data-out="${i}">抜ける</button></div>
     ${ROWS.map(([n,k])=>{const v=p[k];
       const chips=k==="t"?`<div class="g tc">${TOPC.map((o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`).join("")}</div>`
         :`<div class="g c">${IDS.map(id=>`<button data-h="${i},${k},${id}" class="${v===id?"on":""}" aria-label="${H[id].n}">${H[id].s}${pts(k,id)?`<small>${pts(k,id)}点</small>`:""}</button>`).join("")}</div>`;
@@ -250,11 +256,10 @@ function render(){
     const sg=s.a<0?-1:1,R=sg>0?A:B,fmt=v=>v>0?"+"+v:v<0?"−"+(-v):"±0";
     const brk=`<table class="bt"><thead><tr><th></th><th>${A}${s.fa?"<br><small>バースト</small>":""}</th><th>${B}${s.fb?"<br><small>バースト</small>":""}</th></tr></thead><tbody>${s.d.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}${r[3]!==undefined?`<small>${esc(r[3])}</small>`:""}</td><td>${r[2]}${r[4]!==undefined?`<small>${esc(r[4])}</small>`:""}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td>${s.ta}</td><td>${s.tb}</td></tr></tbody></table>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<li><div class="pl"><span>${s.a?f+" → "+t:A+"⇄"+B}</span><span class="v num">${Math.abs(s.a)}点</span></div>${brk}</li>`}).join("");
-  const app=document.getElementById("app");app.style.setProperty("--n",st.n);
+  const app=document.getElementById("app");app.style.setProperty("--cols",[0,1,2].map(i=>act(i)?"minmax(0,1fr)":"5.5em").join(" ")+" clamp(150px,20vw,240px)");
   app.innerHTML=cols+`<aside class="side">
-    <h3>人数</h3><div class="cnt"><button data-n="2" class="${st.n===2?"on":""}">2人</button><button data-n="3" class="${st.n===3?"on":""}">3人</button></div>
     ${tie?`<h3>勝敗（勝った方の役をタップ・<span style="color:#b8860b">被り</span>は選択）</h3>${tie}`:""}
-    <h3>支払い</h3><ul class="pay">${pay}</ul>
+    <h3>支払い</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
     <button class="rst" id="reset">次のハンドへ</button>
     <div class="row2b"><button class="cfgb gr${armNew?" arm":""}" id="newgame">${armNew?"もう一度押す":"ゲームを<wbr>リセット"}</button><button class="cfgb" id="cfgopen">点数設定</button></div></aside>`+(showCfg?cfgDlg():"");
   save();
@@ -265,15 +270,16 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.dataset.fl){const p=st.players[+b.dataset.fl],L=[null,"Qファン","Kファン","Aファン","トリファン"];p.fl=L[(L.indexOf(p.fl||null)+1)%L.length];render()}
   else if(b.dataset.f){const p=st.players[+b.dataset.f];p.foul=!p.foul;render()}
   else if(b.dataset.o){const c=b.dataset.o.lastIndexOf(","),key=b.dataset.o.slice(0,c),v=+b.dataset.o.slice(c+1);if(st.ov[key]===v)delete st.ov[key];else st.ov[key]=v;render()}
-  else if(b.dataset.n){st.n=+b.dataset.n;render()}
+  else if(b.dataset.out){const i=+b.dataset.out,p=st.players[i];Object.assign(p,{on:false,name:"",t:null,m:null,b:null,foul:false,fl:null});clr(i);render()}
+  else if(b.dataset.join){const i=+b.dataset.join,v=document.getElementById("nm"+i).value.trim();Object.assign(st.players[i],{on:true,name:v||"ABC"[i]});render()}
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
   else if(b.id==="newgame"){if(!armNew){armNew=true;clearTimeout(armT);armT=setTimeout(()=>{armNew=false;render()},3000);render()}else{armNew=false;clearTimeout(armT);st={...st,...blank()};render()}}
-  else if(b.id==="reset"){const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>i<st.n?info(i).next:p.fl||null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
+  else if(b.id==="reset"){const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),on=st.players.map((p,i)=>act(i)),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i];p.on=on[i]});st={...st,...nb};render()}
 });
 document.addEventListener("change",e=>{const t=e.target;
-  if(t.id.startsWith("nm")){st.players[+t.id.slice(2)].name=t.value||"?";render()}
+  if(t.id.startsWith("nm")){const p=st.players[+t.id.slice(2)],v=t.value.trim();if(p.on===false){if(v){p.on=true;p.name=v}}else p.name=v||"?";render()}
   else if(t.id==="scoop"){st.scoop=Math.max(0,+t.value||0);render()}
   else if(t.dataset.fc){const k=t.dataset.fc;cfg[k]=k==="fb"?t.value:+t.value;saveCfg();render()}
   else if(t.dataset.cfg){const[k,key]=t.dataset.cfg.split(",");const v=Math.max(0,Math.round(+t.value||0));if(k==="t")cfg.t[+key]=v;else cfg[k][key]=v;saveCfg();render()}
