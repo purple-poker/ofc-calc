@@ -38,6 +38,7 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .tot{font-size:34px;font-weight:900;line-height:1;white-space:nowrap}
 .tot small{font-size:.4em;margin-left:2px}.tags .pos{color:#1a8a55}.tags .neg{color:var(--red)}
 .tags{font-size:11px;min-height:15px;display:flex;gap:4px;flex-wrap:wrap}
+.fb.flb{min-width:3.2em}.fb.flb.on{background:var(--ink);color:var(--gold);border-color:var(--ink);font-weight:800}
 .fan.in{background:var(--chip);color:var(--ink);border:1px solid var(--ink)}
 .fan.end{background:var(--chip);color:var(--sub)}
 .fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px}.fc .ci span:first-child{flex:none;width:6.5em}
@@ -233,7 +234,7 @@ function render(){
     for(const[n,k]of ROWS){const r=rowRes(i,j,k);rs.push({k,n,...r});if(r.tap)ties.push({i,j,k,n,v:r.v})}vs.push({i,j,rs})}
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
   const cols=P.map((p,i)=>`<section class="pc">
-    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" aria-label="名前"><button class="fb ${p.foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
+    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" aria-label="名前"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${p.foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
     <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>
     ${ROWS.map(([n,k])=>{const v=p[k];
       const chips=k==="t"?`<div class="g tc">${TOPC.map((o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`).join("")}</div>`
@@ -259,6 +260,7 @@ function render(){
 const clr=i=>{for(const key of Object.keys(st.ov))if(key.split(":")[0].split("-").includes(String(i)))delete st.ov[key]};
 document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.h){const[i,k,v]=b.dataset.h.split(","),p=st.players[+i],val=k==="t"?+v:v;p[k]=p[k]===val?null:val;clr(+i);render()}
+  else if(b.dataset.fl){const p=st.players[+b.dataset.fl],L=[null,"Qファン","Kファン","Aファン","トリファン"];p.fl=L[(L.indexOf(p.fl||null)+1)%L.length];render()}
   else if(b.dataset.f){const p=st.players[+b.dataset.f];p.foul=!p.foul;render()}
   else if(b.dataset.o){const c=b.dataset.o.lastIndexOf(","),key=b.dataset.o.slice(0,c),v=+b.dataset.o.slice(c+1);if(st.ov[key]===v)delete st.ov[key];else st.ov[key]=v;render()}
   else if(b.dataset.n){st.n=+b.dataset.n;render()}
