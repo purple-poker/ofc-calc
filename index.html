@@ -38,6 +38,10 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .tot{font-size:34px;font-weight:900;line-height:1;white-space:nowrap}
 .tot small{font-size:.4em;margin-left:2px}.tags .pos{color:#1a8a55}.tags .neg{color:var(--red)}
 .tags{font-size:11px;min-height:15px;display:flex;gap:4px;flex-wrap:wrap}
+.fan.in{background:var(--chip);color:var(--ink);border:1px solid var(--ink)}
+.fan.end{background:var(--chip);color:var(--sub)}
+.fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px}.fc .ci span:first-child{flex:none;width:6.5em}
+.fc select{font:inherit;font-size:16px;min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);padding:0 6px}
 .fan{padding:0 7px;border-radius:5px;font:800 12px/18px "Red Hat Display","M PLUS 1p",sans-serif;background:var(--ink);color:var(--gold);letter-spacing:.02em}
 .tag{padding:0 6px;border-radius:99px;background:var(--gold);color:#3a2a00}.tag.bad{background:var(--red);color:#fff}
 .lb{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:var(--sub);margin-top:3px}
@@ -167,8 +171,8 @@ try{const s=JSON.parse(localStorage.getItem("ofc-calc9")||"null");if(s&&s.player
 const save=()=>{try{localStorage.setItem("ofc-calc9",JSON.stringify(st))}catch(e){}};
 // 上段は TOPC の番号、中段・下段は役ID
 // 点数設定（卓の点数表が初期値）
-const defCfg=()=>({t:TOPC.map((_,v)=>v>=14?v-14+10:v>=5?v-4:0),m:Object.fromEntries(IDS.map(id=>[id,PTS.m[id]||0])),b:Object.fromEntries(IDS.map(id=>[id,PTS.b[id]||0]))});
-let cfg=defCfg();try{const c=JSON.parse(localStorage.getItem("ofc-cfg")||"null");if(c&&c.t&&c.t.length===27)cfg=c}catch(e){}
+const defCfg=()=>({t:TOPC.map((_,v)=>v>=14?v-14+10:v>=5?v-4:0),m:Object.fromEntries(IDS.map(id=>[id,PTS.m[id]||0])),b:Object.fromEntries(IDS.map(id=>[id,PTS.b[id]||0])),fe:11,ft:14,fb:"qd"});
+let cfg=defCfg();try{const c=JSON.parse(localStorage.getItem("ofc-cfg")||"null");if(c&&c.t&&c.t.length===27)cfg={...defCfg(),...c}}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("ofc-cfg",JSON.stringify(cfg))}catch(e){}};
 let showCfg=false;
 const pts=(k,v)=>v===null?0:k==="t"?+cfg.t[v]||0:+cfg[k][v]||0;
@@ -184,8 +188,13 @@ function info(i){const p=st.players[i],done=p.t!==null&&p.m!==null&&p.b!==null,s
   const roy=foul?0:["t","m","b"].reduce((a,k)=>a+pts(k,p[k]),0);
   // ファンタジー: 突入=上段QQ以上 / 継続=上段222以上 or 下段4カード以上
   // ファンタジーの種類（上段QQ以上・バーストなし）
-  const fan=!foul&&p.t!==null&&p.t>=11?(p.t>=14?"トリファン":"QKA"[p.t-11]+"ファン"):null;
-  return{done,foul,why,warn:foul?"":s.warn,roy,fan}}
+  // ファンタジー: 突入=上段が設定値以上 / 継続=上段が設定値以上 or 下段が設定の役以上（バーストなし）
+  const ftype=v=>v>=14?"トリファン":TOPC[v].l[0]+"ファン";
+  const entry=done&&!foul&&p.t>=cfg.fe,stay=done&&!foul&&(p.t>=cfg.ft||H[p.b].c>=H[cfg.fb].c);
+  let fan=null,next=null;
+  if(p.fl){fan=done?(stay?["ok",p.fl+" 継続"]:["end",p.fl+" 終了"]):["in",p.fl+"中"];next=stay?p.fl:null}
+  else if(entry){fan=["ok",ftype(p.t)];next=ftype(p.t)}
+  return{done,foul,why,warn:foul?"":s.warn,roy,fan,next}}
 function rowRes(i,j,k){const a=pw(k,st.players[i][k]),b=pw(k,st.players[j][k]),o=st.ov[`${i}-${j}:${k}`];let auto=null;
   for(let x=0;x<a.length;x++)if(a[x]!==b[x]){auto=a[x]>b[x]?1:-1;break}
   if(o!==undefined)return{tap:auto===null,man:auto!==null&&o!==auto,v:o,auto};return{tap:auto===null,man:false,v:auto,auto}}
@@ -207,6 +216,10 @@ function score(i,j,I,J){
 function cfgDlg(){const inp=(k,key,l)=>`<label class="ci"><span>${l}</span><input type="number" inputmode="numeric" data-cfg="${k},${key}" value="${k==="t"?cfg.t[key]:cfg[k][key]}"></label>`;
   return`<div class="ov" id="cfgov"><div class="dlg" role="dialog" aria-modal="true" aria-label="点数設定"><h2>点数設定</h2>
    <h3 class="ch">スクープ（3段全勝）</h3><label class="ci" style="max-width:260px"><span>ボーナス（段の勝ち3点に加算）</span><input id="scoop" type="number" inputmode="numeric" min="0" value="${st.scoop}"></label>
+   <h3 class="ch">ファンタジー条件</h3><div class="fc">
+    <label class="ci"><span>突入：上段</span><select data-fc="fe">${TOPC.slice(1).map((o,x)=>`<option value="${x+1}"${cfg.fe===x+1?" selected":""}>${o.l}</option>`).join("")}</select><span>以上</span></label>
+    <label class="ci"><span>継続：上段</span><select data-fc="ft">${TOPC.slice(1).map((o,x)=>`<option value="${x+1}"${cfg.ft===x+1?" selected":""}>${o.l}</option>`).join("")}</select><span>以上</span></label>
+    <label class="ci"><span>または 下段</span><select data-fc="fb">${IDS.slice(1).map(id=>`<option value="${id}"${cfg.fb===id?" selected":""}>${H[id].n}</option>`).join("")}</select><span>以上</span></label></div>
    <h3 class="ch">上段</h3><div class="cg">${TOPC.map((o,v)=>inp("t",v,o.l)).join("")}</div>
    <h3 class="ch">中段</h3><div class="cg cg2">${IDS.map(id=>inp("m",id,H[id].n)).join("")}</div>
    <h3 class="ch">下段</h3><div class="cg cg2">${IDS.map(id=>inp("b",id,H[id].n)).join("")}</div>
@@ -221,7 +234,7 @@ function render(){
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
   const cols=P.map((p,i)=>`<section class="pc">
     <div class="hd"><input id="nm${i}" value="${esc(p.name)}" aria-label="名前"><button class="fb ${p.foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
-    <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan">${IN[i].fan}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>
+    <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>
     ${ROWS.map(([n,k])=>{const v=p[k];
       const chips=k==="t"?`<div class="g tc">${TOPC.map((o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`).join("")}</div>`
         :`<div class="g c">${IDS.map(id=>`<button data-h="${i},${k},${id}" class="${v===id?"on":""}" aria-label="${H[id].n}">${H[id].s}${pts(k,id)?`<small>${pts(k,id)}点</small>`:""}</button>`).join("")}</div>`;
@@ -252,11 +265,12 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
-  else if(b.id==="reset"){const names=st.players.map(p=>p.name),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i]});st={...st,...nb};render()}
+  else if(b.id==="reset"){const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>i<st.n?info(i).next:null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
 });
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id.startsWith("nm")){st.players[+t.id.slice(2)].name=t.value||"?";render()}
   else if(t.id==="scoop"){st.scoop=Math.max(0,+t.value||0);render()}
+  else if(t.dataset.fc){const k=t.dataset.fc;cfg[k]=k==="fb"?t.value:+t.value;saveCfg();render()}
   else if(t.dataset.cfg){const[k,key]=t.dataset.cfg.split(",");const v=Math.max(0,Math.round(+t.value||0));if(k==="t")cfg.t[+key]=v;else cfg[k][key]=v;saveCfg();render()}
 });
 render();
