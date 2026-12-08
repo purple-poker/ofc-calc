@@ -39,10 +39,27 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .tot small{font-size:.4em;margin-left:2px}.tags .pos{color:#1a8a55}.tags .neg{color:var(--red)}
 .tags{font-size:11px;min-height:15px;display:flex;gap:4px;flex-wrap:wrap}
 .fb.flb{min-width:3.2em}.fb.flb.on{background:var(--ink);color:var(--gold);border-color:var(--ink);font-weight:800}
-.out{min-height:22px;font-size:11px;padding:0 6px;margin-left:auto;color:var(--sub)}
+.out{min-height:28px;font-size:11px;padding:0 5px;color:var(--sub);flex:none}
 .pc.off{align-content:start;background:light-dark(#e8efe9,#12201a);opacity:.9}
 .offin{display:grid;gap:6px}.offin input{min-height:36px}.offin p{margin:0;font-size:12px;color:var(--sub);text-align:center}
 .none{font-size:12px;color:var(--sub);margin:2px 0}
+.g.tp,.g.t3{grid-template-columns:repeat(7,minmax(0,1fr))}
+.g.t3 button{background:light-dark(#fbf3dc,#2c2817)}.g.t3 button.on{background:var(--felt)}
+.bar{position:sticky;bottom:0;display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:6px;padding:6px max(3vw,10px) max(6px,env(safe-area-inset-bottom));background:var(--felt);z-index:5}
+.bar button{min-height:40px;font-size:14px;font-weight:700;padding:0 6px;white-space:nowrap}
+.bar .b1{background:var(--card)}.bar .b1.ready{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+.bar .sp{display:none}
+.bar .b2{background:var(--red);color:#fff;border-color:var(--red)}.bar .b3{font-weight:500;color:var(--sub)}
+.dlg.res{width:min(720px,100%)}
+.nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:6px 0 4px}
+.nt{background:var(--chip);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;align-items:center}
+.nt span{font-size:14px;font-weight:700}.nt b{font-size:clamp(34px,9vw,52px);line-height:1.1;font-weight:900}
+.nt b.pos{color:#1a8a55}.nt b.neg{color:var(--red)}
+.tbs{display:grid;gap:10px;margin-top:6px}.tb2{border:2px solid var(--line);border-radius:12px;padding:10px}.tb2.need{border-color:var(--gold)}
+.tbh{font-size:15px;font-weight:700;margin-bottom:8px}.tbb{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.tbb button{min-height:56px;font-size:16px;font-weight:800}.tbb button.on{background:var(--felt);color:#fff;border-color:var(--felt)}
+.vtd{margin-top:8px;font-size:13px}.vtd summary{cursor:pointer;color:var(--sub);min-height:32px;display:flex;align-items:center}
+.res .pay{font-size:15px}.res .bt{font-size:13px}.pd{margin-left:8px;color:var(--red);font-size:12px}
 .fan.in{background:var(--chip);color:var(--ink);border:1px solid var(--ink)}
 .fan.end{background:var(--chip);color:var(--sub)}
 .fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 12px}.fc .ci span:first-child{flex:none;width:6.5em}
@@ -67,7 +84,10 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .hint{display:none;color:#fff;font-size:13px;text-align:center}
 @media (orientation:portrait),(max-width:639px){.hint{display:block}.g.c{grid-template-columns:repeat(5,minmax(0,1fr))}.g.r{grid-template-columns:repeat(7,minmax(0,1fr))}.g.tc{grid-template-columns:repeat(7,minmax(0,1fr))}.g .gl{grid-column:1/-1;font-size:12px}.g.r.off{display:none}}
 @media (orientation:landscape) and (min-width:640px){
- .app{height:100dvh;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:var(--cols);gap:6px}
+ .bar{position:fixed;top:0;bottom:0;right:0;left:auto;width:64px;height:auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 0;background:var(--felt)}
+ .bar button{min-height:0;flex:1 1 0;font-size:12px;padding:0 2px;white-space:normal;line-height:1.15;word-break:keep-all}.bar .b3{flex:0 0 44px;font-size:11px}.bar .sp{display:block;flex:0 0 6px}
+ .pc .g.tp,.pc .g.t3{flex:2 1 0}.g.tp button,.g.t3 button{font-size:clamp(9px,1.25vw,15px)!important;letter-spacing:-.05em}
+ .app{height:100dvh;margin-right:64px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:var(--cols);gap:6px}
  .pc{display:flex;flex-direction:column;min-height:0;gap:2px;padding:6px}.pc .g{flex:1 1 0}.pc .g.tc{flex:3 1 0}.g.tc button{font-size:clamp(8px,1.12vw,14px)!important;letter-spacing:-.07em}
  .g{min-height:0}.g button{min-height:0;height:100%;font-size:clamp(9px,1.3vw,15px)}
  .tot{font-size:clamp(22px,4.2vh,40px)}
@@ -94,6 +114,7 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 </style>
 <p class="hint">横向きにすると全員分が1画面に収まります</p>
 <main class="app" id="app"></main>
+<nav class="bar" id="bar"></nav><div id="pop"></div>
 
 <style>
 .side h3{font-size:13px;margin:6px 0 3px;color:var(--sub)}
@@ -183,7 +204,7 @@ const save=()=>{try{localStorage.setItem("ofc-calc10",JSON.stringify(st))}catch(
 const defCfg=()=>({t:TOPC.map((_,v)=>v>=14?v-14+10:v>=5?v-4:0),m:Object.fromEntries(IDS.map(id=>[id,PTS.m[id]||0])),b:Object.fromEntries(IDS.map(id=>[id,PTS.b[id]||0])),fe:11,ft:14,fb:"qd"});
 let cfg=defCfg();try{const c=JSON.parse(localStorage.getItem("ofc-cfg")||"null");if(c&&c.t&&c.t.length===27)cfg={...defCfg(),...c}}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("ofc-cfg",JSON.stringify(cfg))}catch(e){}};
-let showCfg=false,askNew=false;
+let showCfg=false,askNew=false,showRes=false,lastSig="",tieEdit=false;
 const pts=(k,v)=>v===null?0:k==="t"?+cfg.t[v]||0:+cfg[k][v]||0;
 const lbl=(k,v)=>v===null?"":k==="t"?TOPC[v].l:H[v].n;
 // 段の強さ: 上段は[役の強さ, 数字]、中段・下段は[役の強さ]
@@ -244,10 +265,11 @@ function render(){
     for(const[n,k]of ROWS){const r=rowRes(i,j,k);rs.push({k,n,...r});if(r.tap)ties.push({i,j,k,n,v:r.v})}vs.push({i,j,rs})}
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
   const cols=P.map((p,i)=>!act(i)?`<section class="pc off"><div class="offin"><input id="nm${i}" value="" placeholder="${[0,1,2].filter(act).length>=2?"名前":"名前を入力"}" aria-label="名前を入れて参加"><p>名前を入れると参加</p></div></section>`:`<section class="pc">
-    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" placeholder="名前を入力" aria-label="名前"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
-    <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}<button class="out" data-out="${i}">抜ける</button></div>
+    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" placeholder="名前を入力" aria-label="名前"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button><span class="tot" title="役の合計点"><span class="num">${IN[i].roy}</span><small>点</small></span><button class="out" data-out="${i}" aria-label="抜ける">抜ける</button></div>
+    ${IN[i].foul||IN[i].fan||IN[i].warn?`<div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>`:""}
     ${ROWS.map(([n,k])=>{const v=p[k];
-      const chips=k==="t"?`<div class="g tc">${TOPC.map((o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`).join("")}</div>`
+      const tb=(o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`;
+      const chips=k==="t"?`<div class="g tp">${TOPC.slice(0,14).map((o,x)=>tb(o,x)).join("")}</div><div class="g t3">${TOPC.slice(14).map((o,x)=>tb(o,x+14)).join("")}</div>`
         :`<div class="g c">${IDS.map(id=>`<button data-h="${i},${k},${id}" class="${v===id?"on":""}" aria-label="${H[id].n}">${H[id].s}${pts(k,id)?`<small>${pts(k,id)}点</small>`:""}</button>`).join("")}</div>`;
       return`<div class="lb"><span>${n}${v!==null?"：<b>"+lbl(k,v)+"</b>":""}${hit(i,k)?' <span class="cx">被り</span>':""}</span><span class="num">${v!==null?(IN[i].foul?0:pts(k,v))+"点":""}</span></div>${chips}`}).join("")}</section>`).join("");
   const tie=vs.map(({i,j,rs})=>{const A=P[i].name,B=P[j].name;const w=rs.filter(r=>r.v===1).length,l=rs.filter(r=>r.v===-1).length,all=rs.every(r=>r.v!==null);
@@ -258,16 +280,30 @@ function render(){
     const sg=s.a<0?-1:1,R=sg>0?A:B,fmt=v=>v>0?"+"+v:v<0?"−"+(-v):"±0";
     const brk=`<table class="bt"><thead><tr><th></th><th>${A}${s.fa?"<br><small>バースト</small>":""}</th><th>${B}${s.fb?"<br><small>バースト</small>":""}</th></tr></thead><tbody>${s.d.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}${r[3]!==undefined?`<small>${esc(r[3])}</small>`:""}</td><td>${r[2]}${r[4]!==undefined?`<small>${esc(r[4])}</small>`:""}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td>${s.ta}</td><td>${s.tb}</td></tr></tbody></table>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<li><div class="pl"><span>${s.a?f+" → "+t:A+"⇄"+B}</span><span class="v num">${Math.abs(s.a)}点</span></div>${brk}</li>`}).join("");
-  const app=document.getElementById("app");const nAct=[0,1,2].filter(act).length;app.style.setProperty("--cols",[0,1,2].map(i=>act(i)||nAct<2?"minmax(0,1fr)":"5.5em").join(" ")+" clamp(150px,20vw,240px)");
-  app.innerHTML=cols+`<aside class="side">
-    ${tie?`<h3>勝敗（勝った方の役をタップ・<span style="color:#b8860b">被り</span>は選択）</h3>${tie}`:""}
-    <h3>支払い</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
-    <button class="rst" id="reset">次のハンドへ</button>
-    <div class="row2b"><button class="cfgb gr" id="newgame">ゲームを<wbr>リセット</button><button class="cfgb" id="cfgopen">点数設定</button></div></aside>`+(showCfg?cfgDlg():"")+(askNew?`<div class="ov" id="newov"><div class="dlg sm" role="alertdialog" aria-modal="true" aria-labelledby="newt"><h2 id="newt">ゲームをリセットしますか？</h2><p class="msg">名前・役・勝敗・ファンタジーがすべて消えます。点数設定はそのまま残ります。</p><div class="acts"><button id="newno">キャンセル</button><button class="danger" id="newyes">リセットする</button></div></div></div>`:"");
+  const app=document.getElementById("app");const nAct=[0,1,2].filter(act).length;app.style.setProperty("--cols",[0,1,2].map(i=>act(i)||nAct<2?"minmax(0,1fr)":"5.5em").join(" "));
+  // 全員の役がそろったら結果を自動で大きく表示（閉じたら、役が変わるまで出さない）
+  const allDone=nAct>=2&&[0,1,2].filter(act).every(i=>IN[i].done);
+  const sig=allDone?JSON.stringify([0,1,2].filter(act).map(i=>[P[i].t,P[i].m,P[i].b,P[i].foul])):"";
+  if(allDone&&sig!==lastSig){showRes=true;lastSig=sig}if(!allDone)lastSig="";
+  const pend=ties.filter(t=>t.v===null).length;
+  const net=[0,1,2].filter(act).map(i=>`<div class="nt"><span>${esc(P[i].name)}</span><b class="num ${tot[i]>0?"pos":tot[i]<0?"neg":""}">${tot[i]>0?"+":tot[i]<0?"−":"±"}${Math.abs(tot[i])}</b></div>`).join("");
+  app.innerHTML=cols;
+  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="cfgopen">設定</button><button class="b3" id="newgame">リセット</button>`;
+  // 被った段の勝敗が未選択なら、先に勝敗だけを大きく聞く → 全部選ぶと点数を大きく表示
+  const tieStep=showRes&&(pend>0||tieEdit);
+  const tieBig=ties.map(t=>{const A=P[t.i],B=P[t.j];return`<div class="tb2${t.v===null?" need":""}"><div class="tbh">${t.n}：${esc(lbl(t.k,A[t.k]))} 同士（${esc(A.name)} ： ${esc(B.name)}）</div><div class="tbb">${[[1,A.name+" の勝ち"],[0,"引き分け"],[-1,B.name+" の勝ち"]].map(([v,x])=>`<button data-o="${t.i}-${t.j}:${t.k},${v}" class="${t.v===v?"on":""}">${esc(x)}</button>`).join("")}</div></div>`}).join("");
+  document.getElementById("pop").innerHTML=!showRes?"":tieStep?`<div class="ov" id="resov"><div class="dlg res" role="dialog" aria-modal="true" aria-labelledby="rest"><h2 id="rest">役が被った段の勝敗を選んでください</h2>
+    <div class="tbs">${tieBig}</div>
+    <div class="acts"><button id="resclose">入力に戻る</button>${tieEdit&&!pend?'<button class="go" id="tiedone">点数を見る</button>':""}</div></div></div>`
+   :`<div class="ov" id="resov"><div class="dlg res" role="dialog" aria-modal="true" aria-labelledby="rest"><h2 id="rest">結果</h2>
+    ${net?`<div class="nets">${net}</div>`:""}
+    <h3 class="ch">支払い</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
+    ${tie?`<details class="vtd"><summary>段ごとの勝敗を見る・直す</summary><div class="vts">${tie}</div></details>`:""}
+    <div class="acts">${ties.length?'<button id="tieedit">被りの勝敗を直す</button>':""}<button id="resclose">入力に戻る</button><button class="go" id="reset2">次のハンドへ</button></div></div></div>`+(showCfg?cfgDlg():"")+(askNew?`<div class="ov" id="newov"><div class="dlg sm" role="alertdialog" aria-modal="true" aria-labelledby="newt"><h2 id="newt">ゲームをリセットしますか？</h2><p class="msg">名前・役・勝敗・ファンタジーがすべて消えます。点数設定はそのまま残ります。</p><div class="acts"><button id="newno">キャンセル</button><button class="danger" id="newyes">リセットする</button></div></div></div>`:"");
   save();
 }
 const clr=i=>{for(const key of Object.keys(st.ov))if(key.split(":")[0].split("-").includes(String(i)))delete st.ov[key]};
-document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}if(e.target.id==="newov"){askNew=false;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
+document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}if(e.target.id==="newov"){askNew=false;render();return}if(e.target.id==="resov"){showRes=false;tieEdit=false;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.h){const[i,k,v]=b.dataset.h.split(","),p=st.players[+i],val=k==="t"?+v:v;p[k]=p[k]===val?null:val;clr(+i);render()}
   else if(b.dataset.fl){const p=st.players[+b.dataset.fl],L=[null,"Qファン","Kファン","Aファン","トリファン"];p.fl=L[(L.indexOf(p.fl||null)+1)%L.length];render()}
   else if(b.dataset.f){const p=st.players[+b.dataset.f];p.foul=!p.foul;render()}
@@ -276,6 +312,11 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
+  else if(b.id==="resopen"){showRes=true;render()}
+  else if(b.id==="resclose"){showRes=false;tieEdit=false;render()}
+  else if(b.id==="tieedit"){tieEdit=true;render()}
+  else if(b.id==="tiedone"){tieEdit=false;render()}
+  else if(b.id==="reset2"){showRes=false;tieEdit=false;document.getElementById("reset").click();return}
   else if(b.id==="newgame"){askNew=true;render();document.getElementById("newno").focus()}
   else if(b.id==="newno"){askNew=false;render()}
   else if(b.id==="newyes"){askNew=false;st={...st,...blank()};render()}
