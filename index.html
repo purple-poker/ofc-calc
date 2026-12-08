@@ -117,6 +117,7 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--felt);color:#fff}
 .row2{display:flex;gap:6px;align-items:center;font-size:12px;margin-top:6px}.row2 input{width:4.2em;min-height:30px}
 .row2b{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.row2b .cfgb{margin-top:0;line-height:1.1;word-break:keep-all;padding:2px 4px;font-size:12px}
+.dlg.sm{width:min(380px,100%)}.dlg .msg{margin:6px 0 0;font-size:14px;line-height:1.6}.acts .danger{background:var(--red);color:#fff;border-color:var(--red)}
 .cfgb.gr{color:var(--sub)}.cfgb.arm{background:var(--red);color:#fff;border-color:var(--red)}
 .cfgb{width:100%;min-height:34px;font-size:13px;margin-top:6px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));z-index:9}
@@ -182,7 +183,7 @@ const save=()=>{try{localStorage.setItem("ofc-calc10",JSON.stringify(st))}catch(
 const defCfg=()=>({t:TOPC.map((_,v)=>v>=14?v-14+10:v>=5?v-4:0),m:Object.fromEntries(IDS.map(id=>[id,PTS.m[id]||0])),b:Object.fromEntries(IDS.map(id=>[id,PTS.b[id]||0])),fe:11,ft:14,fb:"qd"});
 let cfg=defCfg();try{const c=JSON.parse(localStorage.getItem("ofc-cfg")||"null");if(c&&c.t&&c.t.length===27)cfg={...defCfg(),...c}}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("ofc-cfg",JSON.stringify(cfg))}catch(e){}};
-let showCfg=false,armNew=false,armT=0;
+let showCfg=false,askNew=false;
 const pts=(k,v)=>v===null?0:k==="t"?+cfg.t[v]||0:+cfg[k][v]||0;
 const lbl=(k,v)=>v===null?"":k==="t"?TOPC[v].l:H[v].n;
 // 段の強さ: 上段は[役の強さ, 数字]、中段・下段は[役の強さ]
@@ -262,11 +263,11 @@ function render(){
     ${tie?`<h3>勝敗（勝った方の役をタップ・<span style="color:#b8860b">被り</span>は選択）</h3>${tie}`:""}
     <h3>支払い</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
     <button class="rst" id="reset">次のハンドへ</button>
-    <div class="row2b"><button class="cfgb gr${armNew?" arm":""}" id="newgame">${armNew?"もう一度押す":"ゲームを<wbr>リセット"}</button><button class="cfgb" id="cfgopen">点数設定</button></div></aside>`+(showCfg?cfgDlg():"");
+    <div class="row2b"><button class="cfgb gr" id="newgame">ゲームを<wbr>リセット</button><button class="cfgb" id="cfgopen">点数設定</button></div></aside>`+(showCfg?cfgDlg():"")+(askNew?`<div class="ov" id="newov"><div class="dlg sm" role="alertdialog" aria-modal="true" aria-labelledby="newt"><h2 id="newt">ゲームをリセットしますか？</h2><p class="msg">名前・役・勝敗・ファンタジーがすべて消えます。点数設定はそのまま残ります。</p><div class="acts"><button id="newno">キャンセル</button><button class="danger" id="newyes">リセットする</button></div></div></div>`:"");
   save();
 }
 const clr=i=>{for(const key of Object.keys(st.ov))if(key.split(":")[0].split("-").includes(String(i)))delete st.ov[key]};
-document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
+document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}if(e.target.id==="newov"){askNew=false;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.h){const[i,k,v]=b.dataset.h.split(","),p=st.players[+i],val=k==="t"?+v:v;p[k]=p[k]===val?null:val;clr(+i);render()}
   else if(b.dataset.fl){const p=st.players[+b.dataset.fl],L=[null,"Qファン","Kファン","Aファン","トリファン"];p.fl=L[(L.indexOf(p.fl||null)+1)%L.length];render()}
   else if(b.dataset.f){const p=st.players[+b.dataset.f];p.foul=!p.foul;render()}
@@ -275,7 +276,9 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
-  else if(b.id==="newgame"){if(!armNew){armNew=true;clearTimeout(armT);armT=setTimeout(()=>{armNew=false;render()},3000);render()}else{armNew=false;clearTimeout(armT);st={...st,...blank()};render()}}
+  else if(b.id==="newgame"){askNew=true;render();document.getElementById("newno").focus()}
+  else if(b.id==="newno"){askNew=false;render()}
+  else if(b.id==="newyes"){askNew=false;st={...st,...blank()};render()}
   else if(b.id==="reset"){const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
 });
 document.addEventListener("change",e=>{const t=e.target;
