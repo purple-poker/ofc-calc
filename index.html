@@ -191,7 +191,7 @@ function selfFoul(p){let foul=false,warn="",why="";
   if(p.t!==null&&p.m!==null){const a=pw("t",p.t),b=pw("m",p.m);if(a[0]>b[0]){foul=true;why="上段＞中段"}else if(a[0]===b[0]&&a[0]>0)warn="上段と中段が同じ役：要確認"}
   if(p.m!==null&&p.b!==null){const a=H[p.m].c,b=H[p.b].c;if(a>b){foul=true;why=why||"中段＞下段"}else if(a===b&&!warn)warn="中段と下段が同じ役：要確認"}
   return{foul,warn,why}}
-function info(i){const p=st.players[i],done=p.t!==null&&p.m!==null&&p.b!==null,s=selfFoul(p);
+function info(i){const p=st.players[i],done=p.t!==null&&p.m!==null&&p.b!==null||!!p.foul,s=selfFoul(p);  // 手動バーストなら役が未入力でも計算する
   const foul=s.foul||p.foul,why=s.foul?s.why:p.foul?"手動":"";
   const roy=foul?0:["t","m","b"].reduce((a,k)=>a+pts(k,p[k]),0);
   // ファンタジー: 突入=上段QQ以上 / 継続=上段222以上 or 下段4カード以上
