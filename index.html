@@ -271,7 +271,7 @@ function render(){
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
   const cols=P.map((p,i)=>!act(i)?`<section class="pc off"><div class="offin"><input id="nm${i}" value="" placeholder="${[0,1,2].filter(act).length>=2?"名前":"名前を入力"}" aria-label="名前を入れて参加"><p>名前を入れると参加</p></div></section>`:`<section class="pc">
     <div class="hd"><input id="nm${i}" value="${esc(p.name)}" placeholder="名前を入力" aria-label="名前"><span class="tot" title="役の合計点"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
-    <div class="tags"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button>${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}<button class="out" data-out="${i}" aria-label="抜ける">抜ける</button></div>
+    <div class="tags"><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button>${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}<button class="out" data-out="${i}" aria-label="抜ける">抜ける</button></div>
     ${ROWS.map(([n,k])=>{const v=p[k];
       const tb=(o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`;
       const chips=k==="t"?`<div class="g tp">${TOPC.slice(0,14).map((o,x)=>tb(o,x)).join("")}</div><div class="g t3">${TOPC.slice(14).map((o,x)=>tb(o,x+14)).join("")}</div>`
