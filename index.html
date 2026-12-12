@@ -52,6 +52,10 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .bar .b2{background:var(--red);color:#fff;border-color:var(--red)}.bar .b3{font-weight:500;color:var(--sub)}
 .dlg.res{width:min(720px,100%)}
 .nets{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:6px 0 4px}
+.pc2{background:var(--chip);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pc2 .who{font-size:clamp(22px,4vw,34px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc2 .who i{font-style:normal;color:var(--sub);margin:0 .2em}
+.pc2 b{font-size:clamp(30px,6vw,52px);font-weight:900;color:var(--red);white-space:nowrap}
+.nets{grid-template-columns:1fr!important;gap:6px!important}
 .nt{background:var(--chip);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;align-items:center}
 .nt span{font-size:14px;font-weight:700}.nt b{font-size:clamp(34px,9vw,52px);line-height:1.1;font-weight:900}
 .nt b.pos{color:#1a8a55}.nt b.neg{color:var(--red)}
@@ -286,7 +290,10 @@ function render(){
   const sig=allDone?JSON.stringify([0,1,2].filter(act).map(i=>[P[i].t,P[i].m,P[i].b,P[i].foul])):"";
   if(allDone&&sig!==lastSig){showRes=true;lastSig=sig}if(!allDone)lastSig="";
   const pend=ties.filter(t=>t.v===null).length;
-  const net=[0,1,2].filter(act).map(i=>`<div class="nt"><span>${esc(P[i].name)}</span><b class="num ${tot[i]>0?"pos":tot[i]<0?"neg":""}">${tot[i]>0?"+":tot[i]<0?"−":"±"}${Math.abs(tot[i])}</b></div>`).join("");
+  // 結果の一番上：誰から誰へ何点を大きく
+  const net=pairs().map(([i,j])=>{const s=S[i+"-"+j];if(!s||!s.ok)return"";const A=esc(P[i].name),B=esc(P[j].name);
+    if(!s.a)return`<div class="pc2"><span class="who">${A} ⇄ ${B}</span><b class="num">0点</b></div>`;
+    const[f,t]=s.a>0?[B,A]:[A,B];return`<div class="pc2"><span class="who">${f} <i>→</i> ${t}</span><b class="num">${Math.abs(s.a)}点</b></div>`}).join("");
   app.innerHTML=cols;
   document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="cfgopen">設定</button><button class="b3" id="newgame">リセット</button>`;
   // 被った段の勝敗が未選択なら、先に勝敗だけを大きく聞く → 全部選ぶと点数を大きく表示
@@ -297,7 +304,7 @@ function render(){
     <div class="acts"><button id="resclose">入力に戻る</button>${tieEdit&&!pend?'<button class="go" id="tiedone">点数を見る</button>':""}</div></div></div>`
    :`<div class="ov" id="resov"><div class="dlg res" role="dialog" aria-modal="true" aria-labelledby="rest"><h2 id="rest">結果</h2>
     ${net?`<div class="nets">${net}</div>`:""}
-    <h3 class="ch">支払い</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
+    <h3 class="ch">内訳</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
     ${tie?`<details class="vtd"><summary>段ごとの勝敗を見る・直す</summary><div class="vts">${tie}</div></details>`:""}
     <div class="acts">${ties.length?'<button id="tieedit">被りの勝敗を直す</button>':""}<button id="resclose">入力に戻る</button><button class="go" id="reset2">次のハンドへ</button></div></div></div>`+(showCfg?cfgDlg():"")+(askNew?`<div class="ov" id="newov"><div class="dlg sm" role="alertdialog" aria-modal="true" aria-labelledby="newt"><h2 id="newt">ゲームをリセットしますか？</h2><p class="msg">名前・役・勝敗・ファンタジーがすべて消えます。点数設定はそのまま残ります。</p><div class="acts"><button id="newno">キャンセル</button><button class="danger" id="newyes">リセットする</button></div></div></div>`:"");
   save();
