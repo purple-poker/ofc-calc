@@ -39,7 +39,8 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .tot small{font-size:.4em;margin-left:2px}.tags .pos{color:#1a8a55}.tags .neg{color:var(--red)}
 .tags{font-size:11px;min-height:15px;display:flex;gap:4px;flex-wrap:wrap}
 .fb.flb{min-width:3.2em}.fb.flb.on{background:var(--ink);color:var(--gold);border-color:var(--ink);font-weight:800}
-.out{min-height:28px;font-size:11px;padding:0 5px;color:var(--sub);flex:none}
+.out{min-height:28px;font-size:11px;padding:0 5px;color:var(--sub);flex:none;margin-left:auto}
+.tags{align-items:center}.tags .fb{min-height:28px;font-size:12px;padding:0 8px}
 .pc.off{align-content:start;background:light-dark(#e8efe9,#12201a);opacity:.9}
 .offin{display:grid;gap:6px}.offin input{min-height:36px}.offin p{margin:0;font-size:12px;color:var(--sub);text-align:center}
 .none{font-size:12px;color:var(--sub);margin:2px 0}
@@ -269,8 +270,8 @@ function render(){
     for(const[n,k]of ROWS){const r=rowRes(i,j,k);rs.push({k,n,...r});if(r.tap)ties.push({i,j,k,n,v:r.v})}vs.push({i,j,rs})}
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
   const cols=P.map((p,i)=>!act(i)?`<section class="pc off"><div class="offin"><input id="nm${i}" value="" placeholder="${[0,1,2].filter(act).length>=2?"名前":"名前を入力"}" aria-label="名前を入れて参加"><p>名前を入れると参加</p></div></section>`:`<section class="pc">
-    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" placeholder="名前を入力" aria-label="名前"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button><span class="tot" title="役の合計点"><span class="num">${IN[i].roy}</span><small>点</small></span><button class="out" data-out="${i}" aria-label="抜ける">抜ける</button></div>
-    ${IN[i].foul||IN[i].fan||IN[i].warn?`<div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>`:""}
+    <div class="hd"><input id="nm${i}" value="${esc(p.name)}" placeholder="名前を入力" aria-label="名前"><span class="tot" title="役の合計点"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
+    <div class="tags"><button class="fb flb ${p.fl?"on":""}" data-fl="${i}" title="ファンタジー中ならタップして種類を選ぶ">${p.fl?p.fl.replace("ファン","F"):"FL"}</button><button class="fb ${IN[i].foul?"on":""}" data-f="${i}">バースト</button>${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan ${IN[i].fan[0]}">${IN[i].fan[1]}</span>`:""}${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}<button class="out" data-out="${i}" aria-label="抜ける">抜ける</button></div>
     ${ROWS.map(([n,k])=>{const v=p[k];
       const tb=(o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`;
       const chips=k==="t"?`<div class="g tp">${TOPC.slice(0,14).map((o,x)=>tb(o,x)).join("")}</div><div class="g t3">${TOPC.slice(14).map((o,x)=>tb(o,x+14)).join("")}</div>`
