@@ -89,10 +89,10 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .hint{display:none;color:#fff;font-size:13px;text-align:center}
 @media (orientation:portrait),(max-width:639px){.hint{display:block}.g.c{grid-template-columns:repeat(5,minmax(0,1fr))}.g.r{grid-template-columns:repeat(7,minmax(0,1fr))}.g.tc{grid-template-columns:repeat(7,minmax(0,1fr))}.g .gl{grid-column:1/-1;font-size:12px}.g.r.off{display:none}}
 @media (orientation:landscape) and (min-width:640px){
- .bar{position:fixed;top:0;bottom:0;right:0;left:auto;width:64px;height:auto;display:flex;flex-direction:column;gap:6px;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 0;background:var(--felt)}
+ .bar{position:fixed;top:0;bottom:0;right:0;left:auto;width:76px;height:auto;display:flex;flex-direction:column;gap:8px;padding:max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 0;background:var(--felt)}
  .bar button{min-height:0;flex:1 1 0;font-size:12px;padding:0 2px;white-space:normal;line-height:1.15;word-break:keep-all}.bar .b3{flex:0 0 44px;font-size:11px}.bar .sp{display:block;flex:0 0 6px}
  .pc .g.tp,.pc .g.t3{flex:2 1 0}.g.tp button,.g.t3 button{font-size:clamp(9px,1.25vw,15px)!important;letter-spacing:-.05em}
- .app{height:100dvh;margin-right:64px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:var(--cols);gap:6px}
+ .app{height:100dvh;margin-right:76px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:var(--cols);gap:6px}
  .pc{display:flex;flex-direction:column;min-height:0;gap:2px;padding:6px}.pc .g{flex:1 1 0}.pc .g.tc{flex:3 1 0}.g.tc button{font-size:clamp(8px,1.12vw,14px)!important;letter-spacing:-.07em}
  .g{min-height:0}.g button{min-height:0;height:100%;font-size:clamp(9px,1.3vw,15px)}
  .tot{font-size:clamp(22px,4.2vh,40px)}
@@ -297,18 +297,18 @@ function render(){
     if(!s.a)return`<div class="pc2"><span class="who">${A} ⇄ ${B}</span><b class="num">0点</b></div>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<div class="pc2"><span class="who">${f} <i>→</i> ${t}</span><b class="num">${Math.abs(s.a)}点</b></div>`}).join("");
   app.innerHTML=cols;
-  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":fixing&&allDone?"結果に<wbr>戻る":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="cfgopen">設定</button><button class="b3" id="newgame">リセット</button>`;
+  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":fixing&&allDone?"結果に<wbr>戻る":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="newgame">リセット</button><button class="b3" id="cfgopen">設定</button>`;
   // 被った段の勝敗が未選択なら、先に勝敗だけを大きく聞く → 全部選ぶと点数を大きく表示
   const tieStep=showRes&&(pend>0||tieEdit);
   const tieBig=ties.map(t=>{const A=P[t.i],B=P[t.j];return`<div class="tb2${t.v===null?" need":""}"><div class="tbh">${t.n}：${esc(lbl(t.k,A[t.k]))} 同士（${esc(A.name)} ： ${esc(B.name)}）</div><div class="tbb">${[[1,A.name+" の勝ち"],[0,"引き分け"],[-1,B.name+" の勝ち"]].map(([v,x])=>`<button data-o="${t.i}-${t.j}:${t.k},${v}" class="${t.v===v?"on":""}">${esc(x)}</button>`).join("")}</div></div>`}).join("");
-  document.getElementById("pop").innerHTML=!showRes?"":tieStep?`<div class="ov" id="resov"><div class="dlg res" role="dialog" aria-modal="true" aria-labelledby="rest"><h2 id="rest">役が被った段の勝敗を選んでください</h2>
+  document.getElementById("pop").innerHTML=(!showRes?"":tieStep?`<div class="ov" id="resov"><div class="dlg res" role="dialog" aria-modal="true" aria-labelledby="rest"><h2 id="rest">役が被った段の勝敗を選んでください</h2>
     <div class="tbs">${tieBig}</div>
     <div class="acts"><button id="resclose">入力に戻る</button>${tieEdit&&!pend?'<button class="go" id="tiedone">点数を見る</button>':""}</div></div></div>`
    :`<div class="ov" id="resov"><div class="dlg res" role="dialog" aria-modal="true" aria-labelledby="rest"><h2 id="rest">結果</h2>
     ${net?`<div class="nets">${net}</div>`:""}
     <h3 class="ch">内訳</h3>${pay?`<ul class="pay">${pay}</ul>`:'<p class="none">2人以上で計算します</p>'}
     ${tie?`<details class="vtd"><summary>段ごとの勝敗を見る・直す</summary><div class="vts">${tie}</div></details>`:""}
-    <div class="acts">${ties.length?'<button id="tieedit">被りの勝敗を直す</button>':""}<button id="resclose">入力に戻る</button><button class="go" id="reset2">次のハンドへ</button></div></div></div>`+(showCfg?cfgDlg():"")+(askNew?`<div class="ov" id="newov"><div class="dlg sm" role="alertdialog" aria-modal="true" aria-labelledby="newt"><h2 id="newt">ゲームをリセットしますか？</h2><p class="msg">名前・役・勝敗・ファンタジーがすべて消えます。点数設定はそのまま残ります。</p><div class="acts"><button id="newno">キャンセル</button><button class="danger" id="newyes">リセットする</button></div></div></div>`:"");
+    <div class="acts">${ties.length?'<button id="tieedit">被りの勝敗を直す</button>':""}<button id="resclose">入力に戻る</button><button class="go" id="reset2">次のハンドへ</button></div></div></div>`)+(showCfg?cfgDlg():"")+(askNew?`<div class="ov" id="newov"><div class="dlg sm" role="alertdialog" aria-modal="true" aria-labelledby="newt"><h2 id="newt">ゲームをリセットしますか？</h2><p class="msg">名前・役・勝敗・ファンタジーがすべて消えます。点数設定はそのまま残ります。</p><div class="acts"><button id="newno">キャンセル</button><button class="danger" id="newyes">リセットする</button></div></div></div>`:"");
   save();
 }
 const clr=i=>{for(const key of Object.keys(st.ov))if(key.split(":")[0].split("-").includes(String(i)))delete st.ov[key]};
