@@ -209,7 +209,7 @@ const save=()=>{try{localStorage.setItem("ofc-calc10",JSON.stringify(st))}catch(
 const defCfg=()=>({t:TOPC.map((_,v)=>v>=14?v-14+10:v>=5?v-4:0),m:Object.fromEntries(IDS.map(id=>[id,PTS.m[id]||0])),b:Object.fromEntries(IDS.map(id=>[id,PTS.b[id]||0])),fe:11,ft:14,fb:"qd"});
 let cfg=defCfg();try{const c=JSON.parse(localStorage.getItem("ofc-cfg")||"null");if(c&&c.t&&c.t.length===27)cfg={...defCfg(),...c}}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem("ofc-cfg",JSON.stringify(cfg))}catch(e){}};
-let showCfg=false,askNew=false,showRes=false,lastSig="",tieEdit=false;
+let showCfg=false,askNew=false,showRes=false,lastSig="",tieEdit=false,fixing=false;
 const pts=(k,v)=>v===null?0:k==="t"?+cfg.t[v]||0:+cfg[k][v]||0;
 const lbl=(k,v)=>v===null?"":k==="t"?TOPC[v].l:H[v].n;
 // 段の強さ: 上段は[役の強さ, 数字]、中段・下段は[役の強さ]
@@ -289,14 +289,15 @@ function render(){
   // 全員の役がそろったら結果を自動で大きく表示（閉じたら、役が変わるまで出さない）
   const allDone=nAct>=2&&[0,1,2].filter(act).every(i=>IN[i].done);
   const sig=allDone?JSON.stringify([0,1,2].filter(act).map(i=>[P[i].t,P[i].m,P[i].b,P[i].foul])):"";
-  if(allDone&&sig!==lastSig){showRes=true;lastSig=sig}if(!allDone)lastSig="";
+  // 「入力に戻る」で直している間は自動で開かない（「結果に戻る」で戻る）
+  if(allDone&&sig!==lastSig&&!fixing){showRes=true}if(allDone)lastSig=sig;else lastSig="";
   const pend=ties.filter(t=>t.v===null).length;
   // 結果の一番上：誰から誰へ何点を大きく
   const net=pairs().map(([i,j])=>{const s=S[i+"-"+j];if(!s||!s.ok)return"";const A=esc(P[i].name),B=esc(P[j].name);
     if(!s.a)return`<div class="pc2"><span class="who">${A} ⇄ ${B}</span><b class="num">0点</b></div>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<div class="pc2"><span class="who">${f} <i>→</i> ${t}</span><b class="num">${Math.abs(s.a)}点</b></div>`}).join("");
   app.innerHTML=cols;
-  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="cfgopen">設定</button><button class="b3" id="newgame">リセット</button>`;
+  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":fixing&&allDone?"結果に<wbr>戻る":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="cfgopen">設定</button><button class="b3" id="newgame">リセット</button>`;
   // 被った段の勝敗が未選択なら、先に勝敗だけを大きく聞く → 全部選ぶと点数を大きく表示
   const tieStep=showRes&&(pend>0||tieEdit);
   const tieBig=ties.map(t=>{const A=P[t.i],B=P[t.j];return`<div class="tb2${t.v===null?" need":""}"><div class="tbh">${t.n}：${esc(lbl(t.k,A[t.k]))} 同士（${esc(A.name)} ： ${esc(B.name)}）</div><div class="tbb">${[[1,A.name+" の勝ち"],[0,"引き分け"],[-1,B.name+" の勝ち"]].map(([v,x])=>`<button data-o="${t.i}-${t.j}:${t.k},${v}" class="${t.v===v?"on":""}">${esc(x)}</button>`).join("")}</div></div>`}).join("");
@@ -311,7 +312,7 @@ function render(){
   save();
 }
 const clr=i=>{for(const key of Object.keys(st.ov))if(key.split(":")[0].split("-").includes(String(i)))delete st.ov[key]};
-document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}if(e.target.id==="newov"){askNew=false;render();return}if(e.target.id==="resov"){showRes=false;tieEdit=false;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
+document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}if(e.target.id==="newov"){askNew=false;render();return}if(e.target.id==="resov"){showRes=false;tieEdit=false;fixing=true;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.h){const[i,k,v]=b.dataset.h.split(","),p=st.players[+i],val=k==="t"?+v:v;p[k]=p[k]===val?null:val;clr(+i);render()}
   else if(b.dataset.fl){const p=st.players[+b.dataset.fl],L=[null,"Qファン","Kファン","Aファン","トリファン"];p.fl=L[(L.indexOf(p.fl||null)+1)%L.length];render()}
   else if(b.dataset.f){const p=st.players[+b.dataset.f];p.foul=!p.foul;render()}
@@ -320,15 +321,15 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
-  else if(b.id==="resopen"){showRes=true;render()}
-  else if(b.id==="resclose"){showRes=false;tieEdit=false;render()}
+  else if(b.id==="resopen"){showRes=true;fixing=false;render()}
+  else if(b.id==="resclose"){showRes=false;tieEdit=false;fixing=true;render()}
   else if(b.id==="tieedit"){tieEdit=true;render()}
   else if(b.id==="tiedone"){tieEdit=false;render()}
   else if(b.id==="reset2"){showRes=false;tieEdit=false;document.getElementById("reset").click();return}
   else if(b.id==="newgame"){askNew=true;render();document.getElementById("newno").focus()}
   else if(b.id==="newno"){askNew=false;render()}
-  else if(b.id==="newyes"){askNew=false;st={...st,...blank()};render()}
-  else if(b.id==="reset"){const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
+  else if(b.id==="newyes"){askNew=false;fixing=false;st={...st,...blank()};render()}
+  else if(b.id==="reset"){fixing=false;const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
 });
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id.startsWith("nm")){const i=+t.id.slice(2),p=st.players[i],v=t.value.trim();p.name=v;if(!v){Object.assign(p,{t:null,m:null,b:null,foul:false,fl:null});clr(i)}render()}
