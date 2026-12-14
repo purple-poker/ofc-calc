@@ -46,9 +46,10 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .none{font-size:12px;color:var(--sub);margin:2px 0}
 .g.tp,.g.t3{grid-template-columns:repeat(7,minmax(0,1fr))}
 .g.t3 button{background:light-dark(#fbf3dc,#2c2817)}.g.t3 button.on{background:var(--felt)}
-.bar{position:sticky;bottom:0;display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:6px;padding:6px max(3vw,10px) max(6px,env(safe-area-inset-bottom));background:var(--felt);z-index:5}
-.bar button{min-height:40px;font-size:14px;font-weight:700;padding:0 6px;white-space:nowrap}
+.bar{position:sticky;bottom:0;display:grid;grid-template-columns:1.5fr 1.7fr 1fr 1fr 1fr;gap:6px;padding:6px max(3vw,10px) max(6px,env(safe-area-inset-bottom));background:var(--felt);z-index:5}
+.bar button{min-height:44px;font-size:13px;font-weight:700;padding:0 4px;white-space:normal;word-break:keep-all;line-height:1.1}
 .bar .b1{background:var(--card)}.bar .b1.ready{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);background:var(--ink);color:var(--card);padding:10px 14px;border-radius:10px;font-size:13px;max-width:90vw;opacity:0;pointer-events:none;transition:.2s;z-index:20}#toast.on{opacity:1;transform:translate(-50%,0)}
 .bar .sp{display:none}
 .bar .b2{background:var(--red);color:#fff;border-color:var(--red)}.bar .b3{font-weight:500;color:var(--sub)}
 .dlg.res{width:min(720px,100%)}
@@ -297,7 +298,7 @@ function render(){
     if(!s.a)return`<div class="pc2"><span class="who">${A} ⇄ ${B}</span><b class="num">0点</b></div>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<div class="pc2"><span class="who">${f} <i>→</i> ${t}</span><b class="num">${Math.abs(s.a)}点</b></div>`}).join("");
   app.innerHTML=cols;
-  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":fixing&&allDone?"結果に<wbr>戻る":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="newgame">リセット</button><button class="b3" id="cfgopen">設定</button>`;
+  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":fixing&&allDone?"結果に<wbr>戻る":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="fsbtn">${document.fullscreenElement?"固定<wbr>解除":"横<wbr>固定"}</button><button class="b3" id="newgame">リセット</button><button class="b3" id="cfgopen">設定</button>`;
   // 被った段の勝敗が未選択なら、先に勝敗だけを大きく聞く → 全部選ぶと点数を大きく表示
   const tieStep=showRes&&(pend>0||tieEdit);
   const tieBig=ties.map(t=>{const A=P[t.i],B=P[t.j];return`<div class="tb2${t.v===null?" need":""}"><div class="tbh">${t.n}：${esc(lbl(t.k,A[t.k]))} 同士（${esc(A.name)} ： ${esc(B.name)}）</div><div class="tbb">${[[1,A.name+" の勝ち"],[0,"引き分け"],[-1,B.name+" の勝ち"]].map(([v,x])=>`<button data-o="${t.i}-${t.j}:${t.k},${v}" class="${t.v===v?"on":""}">${esc(x)}</button>`).join("")}</div></div>`}).join("");
@@ -311,6 +312,16 @@ function render(){
     <div class="acts">${ties.length?'<button id="tieedit">被りの勝敗を直す</button>':""}<button id="resclose">入力に戻る</button><button class="go" id="reset2">次のハンドへ</button></div></div></div>`)+(showCfg?cfgDlg():"")+(askNew?`<div class="ov" id="newov"><div class="dlg sm" role="alertdialog" aria-modal="true" aria-labelledby="newt"><h2 id="newt">ゲームをリセットしますか？</h2><p class="msg">名前・役・勝敗・ファンタジーがすべて消えます。点数設定はそのまま残ります。</p><div class="acts"><button id="newno">キャンセル</button><button class="danger" id="newyes">リセットする</button></div></div></div>`:"");
   save();
 }
+// ブラウザで横画面に固定：全画面にしてから向きをロック（Android の Chrome などで有効。iPhone は非対応）
+async function toggleLand(){
+  try{
+    if(document.fullscreenElement){try{screen.orientation.unlock()}catch(e){}await document.exitFullscreen();render();return}
+    await document.documentElement.requestFullscreen({navigationUI:"hide"});
+    await screen.orientation.lock("landscape");render();
+  }catch(e){toast("このブラウザでは横固定できません。ホーム画面に追加したアプリなら横固定になります");render()}
+}
+document.addEventListener("fullscreenchange",()=>render());
+function toast(m){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}t.textContent=m;t.className="on";clearTimeout(toast.t);toast.t=setTimeout(()=>t.className="",3500)}
 const clr=i=>{for(const key of Object.keys(st.ov))if(key.split(":")[0].split("-").includes(String(i)))delete st.ov[key]};
 document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;render();return}if(e.target.id==="newov"){askNew=false;render();return}if(e.target.id==="resov"){showRes=false;tieEdit=false;fixing=true;render();return}const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.h){const[i,k,v]=b.dataset.h.split(","),p=st.players[+i],val=k==="t"?+v:v;p[k]=p[k]===val?null:val;clr(+i);render()}
@@ -321,6 +332,7 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
+  else if(b.id==="fsbtn"){toggleLand();return}
   else if(b.id==="resopen"){showRes=true;fixing=false;render()}
   else if(b.id==="resclose"){showRes=false;tieEdit=false;fixing=true;render()}
   else if(b.id==="tieedit"){tieEdit=true;render()}
