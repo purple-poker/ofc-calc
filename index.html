@@ -50,6 +50,7 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .bar button{min-height:44px;font-size:13px;font-weight:700;padding:0 4px;white-space:normal;word-break:keep-all;line-height:1.1}
 .bar .b1{background:var(--card)}.bar .b1.ready{background:var(--gold);color:#3a2a00;border-color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,20px);background:var(--ink);color:var(--card);padding:10px 14px;border-radius:10px;font-size:13px;max-width:90vw;opacity:0;pointer-events:none;transition:.2s;z-index:20}#toast.on{opacity:1;transform:translate(-50%,0)}
+.bar .b2.off{background:var(--chip);color:var(--sub);border-color:var(--line)}
 .bar .sp{display:none}
 .bar .b2{background:var(--red);color:#fff;border-color:var(--red)}.bar .b3{font-weight:500;color:var(--sub)}
 .dlg.res{width:min(720px,100%)}
@@ -298,7 +299,7 @@ function render(){
     if(!s.a)return`<div class="pc2"><span class="who">${A} ⇄ ${B}</span><b class="num">0点</b></div>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<div class="pc2"><span class="who">${f} <i>→</i> ${t}</span><b class="num">${Math.abs(s.a)}点</b></div>`}).join("");
   app.innerHTML=cols;
-  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":fixing&&allDone?"結果に<wbr>戻る":"結果"}</button><button class="b2" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="fsbtn">${document.fullscreenElement?"固定<wbr>解除":"横<wbr>固定"}</button><button class="b3" id="newgame">リセット</button><button class="b3" id="cfgopen">設定</button>`;
+  document.getElementById("bar").innerHTML=`<button class="b1${allDone?" ready":""}" id="resopen">${allDone&&pend?"勝敗を選ぶ":fixing&&allDone?"結果に<wbr>戻る":"結果"}</button><button class="b2${allDone?"":" off"}" id="reset">次の<wbr>ハンド<wbr>へ</button><span class="sp"></span><button class="b3" id="fsbtn">${document.fullscreenElement?"固定<wbr>解除":"横<wbr>固定"}</button><button class="b3" id="newgame">リセット</button><button class="b3" id="cfgopen">設定</button>`;
   // 被った段の勝敗が未選択なら、先に勝敗だけを大きく聞く → 全部選ぶと点数を大きく表示
   const tieStep=showRes&&(pend>0||tieEdit);
   const tieBig=ties.map(t=>{const A=P[t.i],B=P[t.j];return`<div class="tb2${t.v===null?" need":""}"><div class="tbh">${t.n}：${esc(lbl(t.k,A[t.k]))} 同士（${esc(A.name)} ： ${esc(B.name)}）</div><div class="tbb">${[[1,A.name+" の勝ち"],[0,"引き分け"],[-1,B.name+" の勝ち"]].map(([v,x])=>`<button data-o="${t.i}-${t.j}:${t.k},${v}" class="${t.v===v?"on":""}">${esc(x)}</button>`).join("")}</div></div>`}).join("");
@@ -341,7 +342,7 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.id==="newgame"){askNew=true;render();document.getElementById("newno").focus()}
   else if(b.id==="newno"){askNew=false;render()}
   else if(b.id==="newyes"){askNew=false;fixing=false;st={...st,...blank()};render()}
-  else if(b.id==="reset"){fixing=false;const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
+  else if(b.id==="reset"){const ac=[0,1,2].filter(act);if(ac.length<2||!ac.every(i=>info(i).done)){toast("全員の役を入れてから「次のハンドへ」を押してください");return}fixing=false;const names=st.players.map(p=>p.name),fl=st.players.map((p,i)=>act(i)?info(i).next:null),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i];p.fl=fl[i]});st={...st,...nb};render()}
 });
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id.startsWith("nm")){const i=+t.id.slice(2),p=st.players[i],v=t.value.trim();p.name=v;if(!v){Object.assign(p,{t:null,m:null,b:null,foul:false,fl:null});clr(i)}render()}
